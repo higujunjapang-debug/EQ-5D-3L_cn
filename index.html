@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>EQ-5D-3L 健康状况调查问卷</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; background: #f9f9f9; }
+        h1 { text-align: center; color: #2c3e50; }
+        .container { background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 20px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { font-weight: bold; margin-bottom: 5px; display:block; }
+        input[type="text"], input[type="date"] { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing:border-box; }
+        
+        .question-box { background: white; padding: 15px; border-radius: 8px; border: 1px solid #eee; margin-bottom: 15px; }
+        .question-title { font-weight: bold; color: #3498db; margin-bottom: 10px; border-bottom: 1px solid #f0f0f0; padding-bottom: 5px; }
+        .options label { display: block; margin: 8px 0; cursor: pointer; }
+        
+        .submit-btn { background-color: #3498db; color: white; border: none; padding: 15px 50px; font-size: 1.2em; border-radius: 5px; cursor: pointer; display:block; margin: 40px auto; }
+    </style>
+</head>
+<body>
+    <h1>EQ-5D-3L 健康状况调查问卷</h1>
+    <form action="https://formsubmit.co/yrclinicginza@gmail.com" method="POST">
+        <input type="hidden" name="_subject" value="EQ-5D(中国語) 回答あり">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="_template" value="table">
+
+        <div class="container">
+            <div class="form-group">
+                <label>姓名</label>
+                <input type="text" name="患者名" required>
+            </div>
+            <div class="form-group">
+                <label>填写日期</label>
+                <input type="date" name="記入日" id="entry_date">
+            </div>
+        </div>
+
+        <div class="question-box">
+            <div class="question-title">1. 行动能力</div>
+            <div class="options">
+                <label><input type="radio" name="行动能力" value="1"> 我四处走动没有困难</label>
+                <label><input type="radio" name="行动能力" value="2"> 我四处走动有些困难</label>
+                <label><input type="radio" name="行动能力" value="3"> 我只能躺在床上</label>
+            </div>
+        </div>
+        <div class="question-box">
+            <div class="question-title">2. 自理能力</div>
+            <div class="options">
+                <label><input type="radio" name="自理能力" value="1"> 我自己照顾自己没有困难</label>
+                <label><input type="radio" name="自理能力" value="2"> 我洗澡或穿衣有些困难</label>
+                <label><input type="radio" name="自理能力" value="3"> 我无法自己洗澡或穿衣</label>
+            </div>
+        </div>
+        <div class="question-box">
+            <div class="question-title">3. 日常活动</div>
+            <div class="options">
+                <label><input type="radio" name="日常活动" value="1"> 我进行日常活动没有困难</label>
+                <label><input type="radio" name="日常活动" value="2"> 我进行日常活动有些困难</label>
+                <label><input type="radio" name="日常活动" value="3"> 我无法进行日常活动</label>
+            </div>
+        </div>
+        <div class="question-box">
+            <div class="question-title">4. 疼痛 / 不舒服</div>
+            <div class="options">
+                <label><input type="radio" name="疼痛不舒服" value="1"> 我没有疼痛或不舒服</label>
+                <label><input type="radio" name="疼痛不舒服" value="2"> 我有中度的疼痛或不舒服</label>
+                <label><input type="radio" name="疼痛不舒服" value="3"> 我有极度的疼痛或不舒服</label>
+            </div>
+        </div>
+        <div class="question-box">
+            <div class="question-title">5. 焦虑 / 抑郁</div>
+            <div class="options">
+                <label><input type="radio" name="焦虑抑郁" value="1"> 我不焦虑也不抑郁</label>
+                <label><input type="radio" name="焦虑抑郁" value="2"> 我中度焦虑或抑郁</label>
+                <label><input type="radio" name="焦虑抑郁" value="3"> 我极度焦虑或抑郁</label>
+            </div>
+        </div>
+
+        <div class="question-box" style="text-align: center;">
+            <div class="question-title">健康状况 (VAS)</div>
+            <input type="range" min="0" max="100" value="50" style="width:80%; margin:20px 0;" oninput="document.getElementById('vas_val').value=this.value;document.getElementById('vas_disp').innerText=this.value">
+            <div style="font-size:1.5em; font-weight:bold;">得分: <span id="vas_disp">50</span></div>
+            <input type="hidden" name="VAS_Score" id="vas_val" value="50">
+        </div>
+
+        <input type="hidden" name="Calculation_Profile" id="c_prof">
+        <input type="hidden" name="Calculation_Utility" id="c_util">
+
+        <button type="submit" class="submit-btn" onclick="calc()">发 送 (送信)</button>
+    </form>
+
+    <script>
+        window.onload = function(){ document.getElementById("entry_date").valueAsDate = new Date(); };
+        function calc(){
+            const COEFF = { const: 1.000, MO: [0, -0.039, -0.231], SC: [0, -0.031, -0.165], UA: [0, -0.027, -0.138], PD: [0, -0.056, -0.224], AD: [0, -0.052, -0.176], N3: -0.022 };
+            const getVal = (n) => { let v=0; document.getElementsByName(n).forEach(e=>{if(e.checked)v=parseInt(e.value)}); return v; };
+            const m=getVal("行动能力"), s=getVal("自理能力"), u=getVal("日常活动"), p=getVal("疼痛不舒服"), a=getVal("焦虑抑郁");
+            if(m*s*u*p*a===0) return;
+            
+            let sc = 1.000;
+            sc += COEFF.MO[m-1] + COEFF.SC[s-1] + COEFF.UA[u-1] + COEFF.PD[p-1] + COEFF.AD[a-1];
+            if(m===3||s===3||u===3||p===3||a===3) sc += COEFF.N3;
+            
+            document.getElementById("c_prof").value = `${m}${s}${u}${p}${a}`;
+            document.getElementById("c_util").value = sc.toFixed(3);
+        }
+    </script>
+</body>
+</html>
